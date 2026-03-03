@@ -1,0 +1,35 @@
+name: Portfolio Agent
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  catalog-portfolio-items:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Generate Portfolio Catalog
+        run: |
+          cat > PORTFOLIO.md << 'EOF'
+          # 📋 Portfolio Catalog
+          
+          This document auto-catalogs all items added to this portfolio repository.
+          Generated: $(date)
+          
+          ## Directory Structure
+          EOF
+          
+          find . -type f ! -path './.git/*' ! -path './.github/*' ! -name 'PORTFOLIO.md' ! -name '.gitignore' | sort >> PORTFOLIO.md
+          
+      - name: Commit Portfolio Updates
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Portfolio Agent"
+          git add PORTFOLIO.md
+          git commit -m "Auto-update portfolio catalog" || echo "No changes to commit"
+          git push || echo "No changes to push"
